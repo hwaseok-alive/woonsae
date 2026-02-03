@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 운세 뽑기</title>
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --bg-color: #f9f9fb;
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 90%;
+            max-width: 450px;
+        }
+
+        h1 { margin-bottom: 1.5rem; font-size: 1.5rem; }
+
+        .fortune-display {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            border: 2px dashed #dfe6e9;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .draw-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .draw-btn:hover { background-color: #5b4cc4; transform: translateY(-2px); }
+
+        .copy-btn {
+            background-color: #f1f2f6;
+            color: #57606f;
+        }
+
+        .copy-btn:hover { background-color: #dfe4ea; }
+
+        .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* 애니메이션 효과 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔮 오늘의 운세</h1>
+    <div id="fortune-text" class="fortune-display">버튼을 눌러 운세를 확인하세요!</div>
+    
+    <div class="btn-group">
+        <button class="draw-btn" onclick="drawFortune()">운세 뽑기</button>
+        <button id="copy-btn" class="copy-btn" onclick="copyToClipboard()" disabled>결과 복사하기</button>
+    </div>
+</div>
+
+<script>
+    const fortunes = [
+        "남의 생각에 좌우될 것 같네. 의견은 참고만 해.",
+        "일이 잘 풀리지 않아 실망할 것 같군. 침착하게 대응하도록 해.",
+        "마음에 여유가 없을 거라는데? 힘내.",
+        "서툰 일이 생긴다고 하는데. 흔들리지 말고 하던 대로만 하면 될 것 같군.",
+        "하려던 일이나 하고 싶었던 일이 원활해진다는데. 축하해.",
+        "재미있는 것을 발견하게 되겠어. 도전해 봐.",
+        "새로운 것이 시작될 것 같아. 긍정적인 사고가 좋겠어.",
+        "창작 의욕이 샘솟는다는군. 뭐든 도전해 봐.",
+        "마음에 드는 사람이 있다면 좋은 기류로 발전하게 될 것 같다고 하는군.",
+        "신의 이야기를 듣게 될 것 같아. 내가 좀 전해 줄까?",
+        "간단한 운동과 환기로 하루를 잠시 새로 시작해야 할 것 같다는데? 창문 활짝 열자.",
+        "게임에 너무 중독될지도 모른다는군. 오늘은 푸욱 쉬어.",
+        "자유로운 행동이 제일. 바에 가서 술이라도 좀 마셔 봐.",
+        "최고의 집중력을 발휘할 수 있을 것 같다는군. 뭐든 도전해 봐.",
+        "목표를 향해 갈 수 있어. 우선 걸음부터 내딛어 봐.",
+        "무슨 생각이든 부정적인 사고로 변경될지도 모르겠는데. 가서 카드라도 좀 만져 봐.",
+        "너무 열심히 해서 하루가 엉망진창이 되어 버린다는군. 진정하고 지내 봐.",
+        "남의 말에 귀가 열릴 것 같네. 판단은 네 몫이야.",
+        "예상보다 일이 더뎌질 수 있겠군. 서두르지 말자.",
+        "작은 실수가 생길 수 있다는데, 웃고 넘겨도 될 수준이야.",
+        "괜히 피곤해질 일에 발 들일지도 모르겠어. 그냥 쉬도록 둬.",
+        "집중력이 흐트러질 것 같네. 잠깐 쉬는 게 낫겠어.",
+        "생각보다 괜찮은 제안을 들을지도 모르겠군. 기록해 둬.",
+        "말 한마디가 오래 남을 수 있어. 조심해서 꺼내.",
+        "하던 일을 다시 손보게 될 것 같네. 귀찮아도 의미 있어.",
+        "기분이 가라앉을 수 있다는데, 날씨 탓으로 돌려도 되겠군.",
+        "뜻밖의 연락이 올지도 모르겠어. 놀라진 말고.",
+        "오늘은 혼자 있는 시간이 잘 어울려. 일부러라도 비워 둬.",
+        "계획이 틀어질 수 있겠군. 대안 하나만 준비해.",
+        "사소한 일에서 웃음이 나올 것 같네. 그걸로 충분해.",
+        "괜히 책임질 일을 떠안을지도 모르겠어. 선은 지켜.",
+        "머릿속이 복잡해진다는데, 적어 보면 정리될 거야.",
+        "예전에 미룬 일이 떠오르겠군. 지금이 기회일지도 모르겠는걸. ",
+        "돈 쓸 일이 생길 것 같네. 꼭 필요한지 한 번만 더 생각해.",
+        "누군가 네 말을 오해할 수 있어. 설명은 짧게.",
+        "오늘은 속도가 안 날 수 있겠군. 그래도 멈추진 마.",
+        "작은 성취가 있을 것 같아. 스스로 인정해 줘.",
+        "괜히 경쟁심이 생길지도 모르겠어. 비교는 독이야.",
+        "낯선 아이디어가 떠오를 것 같네. 이상해도 버리지 마.",
+        "체력이 바닥날 수 있다는데, 당 충전 잊지 말고.",
+        "오래된 취미가 다시 재미있어질 것 같군. 손에 잡아 봐.",
+        "누군가 도움을 청할지도 모르겠어. 여유 되면 들어 줘.",
+        "말보다 행동이 필요한 하루네. 조용히 움직여.",
+        "집중이 잘 되는 시간대가 있을 것 같아. 놓치지 마.",
+        "괜히 감정이 날카로워질 수 있겠군. 잠시 남과의 대화를 중단해 봐.",
+        "결과보다 과정이 눈에 들어오는 날이야. 그게 힌트야.",
+        "생각이 많아질수록 피곤해진다는데, 단순하게 가.",
+        "우연히 좋은 문장을 만나게 될 것 같네. 저장해 둬.",
+        "오늘은 결론을 내리기엔 이른 것 같군. 미뤄도 돼.",
+        "사람 많은 곳은 피하는 게 낫겠어. 기가 빨릴지도.",
+        "괜히 자책하게 될 수 있다는데, 네 탓만은 아니야.",
+        "작업 환경을 바꾸면 흐름이 살아날 것 같아. 자리 옮겨.",
+        "예상치 못한 칭찬을 들을지도 모르겠군. 겸손하게 받아.",
+        "집중하다 보면 시간 가는 줄 모르겠어. 알람 맞춰.",
+        "오늘은 직감이 꽤 정확할 것 같네. 믿어 봐.",
+        "귀찮은 약속이 생길 수 있다는데, 거절도 선택이야.",
+        "마음이 느슨해질 것 같아. 그게 오히려 좋아.",
+        "괜히 완벽을 노리다 지칠지도 모르겠군. 너무 완벽하지 않아도 괜찮아. 오늘은 푹 자자.",
+        "오래 생각한 문제가 다른 각도로 보일 것 같네.",
+        "말 안 해도 통하는 순간이 있을지도 모르겠어.",
+        "오늘은 기록 운이 좋아. 메모 많이 남겨.",
+        "괜히 밤을 새울 수 있다는데, 후회할 확률이 높아.",
+        "예전 선택을 돌아보게 될 것 같군. 자책은 금물.",
+        "주변 정리를 하면 머리도 같이 정리될 것 같아.",
+        "웃긴 상황이 생길 수 있다는데, 너무 진지해지진 마.",
+        "작은 배려가 크게 돌아올지도 모르겠군.",
+        "오늘은 흐름을 거스르지 않는 게 최선이야.",
+        "집중력이 폭발할 타이밍이 잠깐 온다네. 그때 몰아쳐.",
+        "괜히 말을 많이 하게 될 수 있겠어. 필요한 말만.",
+        "낯익은 풍경이 다르게 보일 것 같군. 산책 어때.",
+        "결정을 재촉받을 수 있다는데, 급할수록 천천히.",
+        "오늘은 결과보다 감각을 믿는 게 좋겠어.",
+        "예상보다 일이 잘 풀릴지도 모르겠군. 방심은 말고.",
+        "감정 기복이 있을 수 있다는데, 자연스러운 거야.",
+        "새로운 루틴을 시작하기 괜찮은 날이네. 작게.",
+        "괜히 남의 일에 신경 쓰게 될지도 모르겠어. 선을 지키는 게 좋아.",
+        "생각 정리하다 하루가 갈 수 있겠군. 그래도 의미 있어.",
+        "우연히 취향 저격하는 걸 발견할 것 같아. 그날 하루는 그냥 실컷 즐기자.",
+        "오늘은 고집 부리면 손해일지도 모르겠군. 유연하게.",
+        "누군가의 한마디가 오래 남을 수 있어. 너무 담아두진 마.",
+        "피로가 누적될 것 같네. 스트레칭 잊지 말고.",
+        "혼자 웃게 되는 생각이 떠오를지도 모르겠어. 그걸로 충분해.",
+        "미뤄 둔 연락을 하게 될 것 같군. 짧게라도 좋아.",
+        "오늘은 실험하기 좋은 날이야. 실패해도 괜찮아.",
+        "괜히 걱정이 앞설 수 있다는데, 대부분은 지나가.",
+        "집중과 산만이 반복될 것 같네. 그게 리듬이야.",
+        "소소한 만족이 하루를 버티게 해 줄 거야.",
+        "예상 밖의 도움을 받게 될지도 모르겠군. 고맙다 말해. 분명 득으로 돌아올 거야.",
+        "오늘은 계획표가 잘 안 맞을 수 있어. 즉흥도 괜찮아.",
+        "감정 표현이 서툴러질 수 있다는데, 침묵도 메시지야.",
+        "새로운 관심사가 생길 것 같네. 깊게 파진 말고.",
+        "괜히 스스로를 시험에 들게 할지도 모르겠어. 쉬엄쉬엄.",
+        "오늘은 혼잣말이 늘어날 것 같군. 정리 중이라는 신호야.",
+        "예전에 좋아하던 걸 다시 찾게 될지도 모르겠어.",
+        "말보다 표정이 많은 걸 말해 주는 날이네.",
+        "집중해서 끝내면 후련한 일이 하나 생길 것 같아.",
+        "오늘은 잘하고 있다는 말이 필요한 날이야. 스스로 해 줘.",
+        "작은 선택이 하루 분위기를 바꿀 것 같군. 신중하게.",
+        "괜히 버릇처럼 한 행동을 바꾸게 될지도 모르겠어. 좋은 신호야.",
+        "머릿속이 조용해지는 순간이 온다네. 놓치지 마.",
+        "오늘은 남 탓보다 상황 탓이 맞아. 괜히 화내지 말고, 술이나 마시자.",
+        "생각보다 네 편이 많을지도 모르겠군. 무슨 잘못이 생긴다면 그냥 넘겨 버려.",
+        "오늘은 정리, 정돈, 마무리에 운이 있어. 완벽하게 하려고는 하지 말고.",
+        "감각이 예민해질 수 있다는데, 예술 쪽으로 쓰면 좋아.",
+        "괜히 오래 고민한 문제가 싱겁게 풀릴지도 모르겠어.",
+        "오늘은 무리하지 않는 게 제일 잘하는 선택이야.",
+        "하루 끝에 “그래도 괜찮았다”는 생각이 들 것 같군.",
+        "오늘은 시작보다 정리에 더 의미가 있어.",
+        "말없이 도와주는 사람이 있을지도 모르겠어. 다음에 커피라도 한 잔 사 주는 게 좋겠는데.",
+        "생각을 멈추면 오히려 답이 보일 것 같네.",
+        "괜히 과거를 들춰보게 될 수 있다는데, 거기까지만.",
+        "오늘은 네 리듬을 지키는 게 가장 중요해.",
+        "집중할수록 주변이 흐려질 수 있겠군. 주변을 잘 정리하자.",
+        "사소한 선택 하나가 기분을 살릴 것 같아.",
+        "오늘은 “안 해도 된다”는 선택도 존중해.",
+        "하루가 조용히 지나갈지도 모르겠군. 그게 복이야."
+    ];
+
+    function drawFortune() {
+        const textElement = document.getElementById('fortune-text');
+        const copyBtn = document.getElementById('copy-btn');
+        
+        // 랜덤 추출
+        const randomIndex = Math.floor(Math.random() * fortunes.length);
+        const selected = fortunes[randomIndex];
+
+        // 텍스트 업데이트 및 애니메이션
+        textElement.classList.remove('fade-in');
+        void textElement.offsetWidth; // Reflow 트리거
+        textElement.innerText = selected;
+        textElement.classList.add('fade-in');
+
+        // 복사 버튼 활성화
+        copyBtn.disabled = false;
+        copyBtn.innerText = "결과 복사하기";
+    }
+
+    function copyToClipboard() {
+        const text = document.getElementById('fortune-text').innerText;
+        const copyBtn = document.getElementById('copy-btn');
+
+        navigator.clipboard.writeText(text).then(() => {
+            copyBtn.innerText = "복사 완료! ✅";
+            setTimeout(() => {
+                copyBtn.innerText = "결과 복사하기";
+            }, 2000);
+        }).catch(err => {
+            alert('복사에 실패했습니다.');
+        });
+    }
+</script>
+
+</body>
+</html>
